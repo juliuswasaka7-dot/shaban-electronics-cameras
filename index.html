@@ -607,6 +607,97 @@ function clearCart(){
    OPEN AND CLOSE CART
 =================================== */
 
+ 
 function openCart(){
- updateCart();
- document.getElementById("ca
+  updateCart();
+  document.getElementById("cartOverlay").classList.add("open");
+}
+
+function closeCart(){
+  document.getElementById("cartOverlay").classList.remove("open");
+}
+
+function closeOutside(event){
+  if(event.target.id === "cartOverlay"){
+    closeCart();
+  }
+}
+
+/* ===================================
+   PLACE ORDER THROUGH WHATSAPP
+=================================== */
+
+function placeOrder(){
+
+  if(!cart.length){
+    alert("Your cart is empty.");
+    return;
+  }
+
+  const name = document.getElementById("customerName").value.trim();
+  const location = document.getElementById("customerLocation").value.trim();
+  const note = document.getElementById("customerNote").value.trim();
+
+  const total = cart.reduce(
+    (sum,item) => sum + Number(item.price) * item.quantity, 0
+  );
+
+  let message = "🛍️ NEW ORDER - SHABAN ELECTRONICS AND CAMERAS\n\n";
+
+  message += "Customer: " + (name || "Not provided") + "\n";
+  message += "Location: " + (location || "Not provided") + "\n\n";
+  message += "ORDER DETAILS:\n";
+
+  cart.forEach((item,index) => {
+    message +=
+      (index + 1) + ". " + item.name +
+      "\nQuantity: " + item.quantity +
+      "\nPrice: " + money(item.price * item.quantity) + "\n\n";
+  });
+
+  message += "TOTAL: " + money(total) + "\n";
+
+  if(note){
+    message += "\nAdditional instructions: " + note;
+  }
+
+  message += "\n\nThank you for shopping with SHABAN!";
+
+  const url =
+    "https://wa.me/" + WHATSAPP_NUMBER +
+    "?text=" + encodeURIComponent(message);
+
+  window.open(url,"_blank");
+}
+
+/* ===================================
+   CONTACT SHOP
+=================================== */
+
+function contactShop(){
+
+  const message =
+    "Hello SHABAN ELECTRONICS AND CAMERAS. " +
+    "I would like to make an enquiry about your products.";
+
+  window.open(
+    "https://wa.me/" + WHATSAPP_NUMBER +
+    "?text=" + encodeURIComponent(message),
+    "_blank"
+  );
+}
+
+/* ===================================
+   START THE STORE
+=================================== */
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+updateCart();
+
+loadProducts();
+
+</script>
+</body>
+</html>
